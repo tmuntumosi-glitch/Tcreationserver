@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T.création | Innovons le monde</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        abyss: {
+                            950: '#020617',
+                            900: '#050b1f',
+                            800: '#0b1636',
+                        },
+                        electric: {
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                        },
+                        neon: {
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#00d4ff',
+                        },
+                        silver: '#cbd5e1',
+                        goldsub: '#d4af37',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Canvas de particules en arrière-plan */
+        #constellation-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Monogramme T 3D métallique bleu électrique lumineux */
+        .logo-t-glow {
+            filter: drop-shadow(0 0 18px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 40px rgba(37, 99, 235, 0.45));
+            animation: pulseGlow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                filter: drop-shadow(0 0 14px rgba(0, 212, 255, 0.45)) drop-shadow(0 0 30px rgba(37, 99, 235, 0.35));
+                transform: translateY(0px);
+            }
+            100% {
+                filter: drop-shadow(0 0 26px rgba(0, 212, 255, 0.8)) drop-shadow(0 0 55px rgba(59, 130, 246, 0.65));
+                transform: translateY(-4px);
+            }
+        }
+
+        /* Cartes Glassmorphism avec élévation et lueur bleue */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(11, 22, 54, 0.62) 0%, rgba(5, 11, 31, 0.78) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.14);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.35s ease,
+                        box-shadow 0.35s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            border-color: rgba(0, 212, 255, 0.55);
+            box-shadow: 0 18px 40px -12px rgba(0, 212, 255, 0.22),
+                        0 0 24px rgba(37, 99, 235, 0.28);
+        }
+
+        /* Bouton principal bleu électrique */
+        .btn-electric {
+            background: linear-gradient(135deg, #00d4ff 0%, #2563eb 100%);
+            box-shadow: 0 0 22px rgba(0, 212, 255, 0.32);
+            transition: all 0.25s ease;
+        }
+        .btn-electric:hover {
+            box-shadow: 0 0 32px rgba(0, 212, 255, 0.58);
+            transform: translateY(-2px);
+        }
+
+        /* Texte dégradé cyan / bleu / argent */
+        .text-electric-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 40%, #3b82f6 85%, #00d4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Bandeau défilant (Ticker) */
+        .ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-track {
+            display: inline-flex;
+            animation: tickerScroll 26s linear infinite;
+        }
+        .ticker-wrap:hover .ticker-track {
+            animation-play-state: paused;
+        }
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Animations d'apparition au défilement */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00d4ff; }
+    </style>
+</head>
+<body class="bg-abyss-950 text-slate-100 antialiased selection:bg-neon-500/30 selection:text-neon-300">
+
+    <!-- Arrière-plan animé : Constellation de particules -->
+    <canvas id="constellation-canvas"></canvas>
+
+    <!-- Notifications Toast -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== BARRE DE NAVIGATION ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-abyss-950/75 backdrop-blur-xl border-b border-neon-400/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
+            <!-- Logo Monogramme T + Nom -->
+            <a href="#accueil" onclick="showTab('portail')" class="flex items-center gap-3 group">
+                <div class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-abyss-900 border border-neon-400/40 shadow-[0_0_16px_rgba(0,212,255,0.28)] group-hover:scale-105 transition-transform">
+                    <svg viewBox="0 0 100 100" class="w-7 h-7" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="tNavGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e0f2fe"/>
+                                <stop offset="35%" stop-color="#00d4ff"/>
+                                <stop offset="70%" stop-color="#2563eb"/>
+                                <stop offset="100%" stop-color="#1d4ed8"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 18 L84 18 L84 32 L76 32 L74 26 L57 26 L57 76 L64 78 L64 85 L36 85 L36 78 L43 76 L43 26 L26 26 L24 32 L16 32 Z" fill="url(#tNavGrad)" stroke="#bae6fd" stroke-width="1.8"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-extrabold tracking-tight text-white leading-none">T<span class="text-neon-400">.</span>création</span>
+                    <span class="text-[10px] tracking-widest uppercase text-slate-400 mt-0.5">Innovons le monde</span>
+                </div>
+            </a>
+
+            <!-- Navigation Desktop -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#accueil" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Accueil</a>
+                <a href="#ecosysteme" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Écosystème</a>
+                <button type="button" onclick="showTab('tap')" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-neon-500/15 border border-neon-400/40 text-neon-300 hover:bg-neon-500/25 transition-all font-bold">
+                    <i class="fa-brands fa-android"></i> T.Ap
+                </button>
+                <a href="#whatsapp-channel" onclick="showTab('portail')" class="hover:text-emerald-400 transition-colors">Chaîne WhatsApp</a>
+                <a href="#vision" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Notre Vision</a>
+                <a href="#contact" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Contact</a>
+            </nav>
+
+            <!-- Boutons d'action -->
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="openEditModeFromNav()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-abyss-900 border border-neon-400/35 hover:border-neon-400 text-neon-300 text-xs font-semibold transition-all shadow-[0_0_12px_rgba(0,212,255,0.12)]">
+                    <i class="fa-solid fa-sliders"></i> Gérer
+                </button>
+                <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-200 hover:bg-abyss-800 transition-colors" aria-label="Ouvrir le menu">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden bg-abyss-900/95 backdrop-blur-xl border-b border-neon-400/20 px-4 py-4 space-y-2">
+            <a href="#accueil" onclick="toggleMobileMenu(); showTab('portail')" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-abyss-800 hover:text-neon-400 font-medium">Accueil</a>
+            <a href="#ecosysteme" onclick="toggleMobileMenu(); showTab('portail')" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-abyss-800 hover:text-neon-400 font-medium">Écosystème & Liens</a>
+            <button type="button" onclick="toggleMobileMenu(); showTab('tap')" class="w-full text-left py-2.5 px-3 rounded-lg text-neon-300 hover:bg-abyss-800 font-bold flex items-center gap-2">
+                <i class="fa-brands fa-android"></i> T.Ap (Catalogue APK)
+            </button>
+            <a href="#whatsapp-channel" onclick="toggleMobileMenu(); showTab('portail')" class="block py-2.5 px-3 rounded-lg text-emerald-300 hover:bg-abyss-800 font-medium">Chaîne WhatsApp</a>
+            <a href="#vision" onclick="toggleMobileMenu(); showTab('portail')" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-abyss-800 hover:text-neon-400 font-medium">Notre Vision</a>
+            <a href="#contact" onclick="toggleMobileMenu(); showTab('portail')" class="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-abyss-800 hover:text-neon-400 font-medium">Contact</a>
+            <button type="button" onclick="toggleMobileMenu(); openEditModeFromNav()" class="w-full mt-2 py-2.5 rounded-xl bg-abyss-800 border border-neon-400/40 text-neon-300 text-sm font-semibold flex items-center justify-center gap-2">
+                <i class="fa-solid fa-sliders"></i> Gérer les liens & fonctions
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenu principal au-dessus du canvas -->
+    <div class="relative z-10">
+
+        <!-- ==================== VUE 1 : PORTAIL PRINCIPAL ==================== -->
+        <main id="view-portail">
+
+            <!-- ==================== SECTION HÉRO ==================== -->
+            <section id="accueil" class="min-h-screen flex flex-col justify-center pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-5xl mx-auto text-center">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-abyss-900/90 border border-neon-400/35 text-neon-300 text-xs font-semibold mb-8 shadow-[0_0_20px_rgba(0,212,255,0.15)]">
+                        <span class="w-2 h-2 rounded-full bg-neon-500 animate-ping"></span>
+                        Portail Officiel • Kinshasa, RDC
+                    </div>
+
+                    <!-- Grand Monogramme T 3D lumineux -->
+                    <div class="flex justify-center mb-6">
+                        <div class="relative w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 flex items-center justify-center">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-electric-600/35 via-neon-500/25 to-transparent blur-2xl"></div>
+                            <svg viewBox="0 0 120 120" class="w-full h-full logo-t-glow relative z-10" aria-label="Logo 3D T.création">
+                                <defs>
+                                    <linearGradient id="tHeroOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#e0f2fe"/>
+                                        <stop offset="30%" stop-color="#00d4ff"/>
+                                        <stop offset="65%" stop-color="#2563eb"/>
+                                        <stop offset="100%" stop-color="#1e3a8a"/>
+                                    </linearGradient>
+                                    <linearGradient id="tHeroInner" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#0f172a"/>
+                                        <stop offset="50%" stop-color="#1d4ed8"/>
+                                        <stop offset="100%" stop-color="#0284c7"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M18 22 L106 22 L106 40 L94 40 L90 32 L72 32 L72 94 L82 96 L82 106 L42 106 L42 96 L52 94 L52 32 L34 32 L30 40 L18 40 Z" fill="#0f2964" opacity="0.8"/>
+                                <path d="M15 18 L103 18 L103 36 L91 36 L87 28 L69 28 L69 90 L79 92 L79 102 L39 102 L39 92 L49 90 L49 28 L31 28 L27 36 L15 36 Z" fill="url(#tHeroOuter)" stroke="#bae6fd" stroke-width="2.2"/>
+                                <path d="M22 23 L96 23 L96 31 L88 31 L85 24 L64 24 L64 93 L72 95 L72 98 L46 98 L46 95 L54 93 L54 24 L33 24 L30 31 L22 31 Z" fill="url(#tHeroInner)" opacity="0.72"/>
+                                <path d="M59 24 L59 97" stroke="#e0f2fe" stroke-width="2.2" opacity="0.85"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white mb-5">
+                        <span class="text-electric-gradient">T.création</span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl md:text-2xl font-medium text-sky-100/95 max-w-3xl mx-auto leading-relaxed mb-8 px-2">
+                        « Pour la création et l'innovation, <span class="text-neon-400 font-semibold">T.création</span> marche avec vous. <span class="text-white font-bold">Innovons le monde.</span> »
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+                        <a href="#ecosysteme" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-electric text-abyss-950 font-extrabold text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-compass"></i> Découvrir nos fonctions
+                        </a>
+                        <button type="button" onclick="showTab('tap')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-abyss-900 border border-neon-400/45 hover:bg-neon-500/15 text-neon-300 font-bold text-sm flex items-center justify-center gap-2 transition-all">
+                            <i class="fa-brands fa-android text-lg"></i> Ouvrir T.Ap
+                        </button>
+                        <a id="hero-wa-btn" href="#whatsapp-channel" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 hover:bg-emerald-500/25 text-emerald-300 font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-[0_0_20px_rgba(16,185,129,0.18)]">
+                            <i class="fa-brands fa-whatsapp text-lg"></i> Chaîne WhatsApp
+                        </a>
+                    </div>
+
+                    <!-- Compteurs de statistiques animés -->
+                    <div id="stats-section" class="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mt-6">
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 text-center">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-neon-400 stat-counter" data-target="15">0</div>
+                            <div class="text-xs text-slate-400 mt-1 font-medium">Projets réalisés</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 text-center">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-electric-400 stat-counter" data-target="6">0</div>
+                            <div class="text-xs text-slate-400 mt-1 font-medium">Fonctions actives</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 text-center">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-white stat-counter" data-target="100" data-suffix="%">0</div>
+                            <div class="text-xs text-slate-400 mt-1 font-medium">Créativité & Innovation</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 text-center">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-goldsub stat-counter" data-target="24" data-suffix="/7">0</div>
+                            <div class="text-xs text-slate-400 mt-1 font-medium">Portail accessible</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== BANDEAU DÉFILANT (TICKER) ==================== -->
+            <div class="border-y border-neon-400/20 bg-abyss-900/75 backdrop-blur-md py-3.5 ticker-wrap">
+                <div class="ticker-track text-xs sm:text-sm font-semibold tracking-wider uppercase text-neon-300/90">
+                    <span class="mx-6">✦ Création</span>
+                    <span class="mx-6">✦ Innovation</span>
+                    <span class="mx-6">✦ T.Ap (APK)</span>
+                    <span class="mx-6">✦ Développement Web & Mobile</span>
+                    <span class="mx-6">✦ Branding & Design 3D</span>
+                    <span class="mx-6">✦ Littérature & Écrits</span>
+                    <span class="mx-6">✦ Kinshasa, RDC</span>
+                    <span class="mx-6 text-goldsub">✦ Innovons le monde</span>
+                    <span class="mx-6">✦ Création</span>
+                    <span class="mx-6">✦ Innovation</span>
+                    <span class="mx-6">✦ T.Ap (APK)</span>
+                    <span class="mx-6">✦ Développement Web & Mobile</span>
+                    <span class="mx-6">✦ Branding & Design 3D</span>
+                    <span class="mx-6">✦ Littérature & Écrits</span>
+                    <span class="mx-6">✦ Kinshasa, RDC</span>
+                    <span class="mx-6 text-goldsub">✦ Innovons le monde</span>
+                </div>
+            </div>
+
+            <!-- ==================== BANNIÈRE CHAÎNE WHATSAPP OFFICIELLE ==================== -->
+            <section id="whatsapp-channel" class="py-16 px-4 sm:px-6 lg:px-8 reveal">
+                <div class="max-w-5xl mx-auto">
+                    <div class="glass-card rounded-3xl p-6 sm:p-10 border-emerald-400/30 relative overflow-hidden">
+                        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+                            <div class="flex items-start gap-5">
+                                <div class="w-16 h-16 shrink-0 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center text-3xl shadow-[0_0_25px_rgba(16,185,129,0.25)]">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </div>
+                                <div>
+                                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold mb-2">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        1+ abonné • Actus en direct
+                                    </div>
+                                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Chaîne WhatsApp Officielle</h2>
+                                    <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-xl">
+                                        Suivez nos dernières créations, annonces exclusives et mises à jour de nos projets en temps réel directement sur WhatsApp.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row md:flex-col gap-3 w-full md:w-auto shrink-0">
+                                <a id="wa-channel-join-link" href="https://whatsapp.com/channel/" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss-950 font-extrabold text-sm text-center transition-all shadow-[0_0_20px_rgba(16,185,129,0.35)] flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-whatsapp text-lg"></i> Suivre la chaîne
+                                </a>
+                                <button type="button" onclick="openWaModal()" class="px-5 py-2.5 rounded-xl bg-abyss-900 border border-white/15 hover:border-emerald-400/60 text-slate-300 hover:text-emerald-300 text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-link"></i> Configurer le lien d'invitation
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== HUB INTERACTIF DES FONCTIONS ==================== -->
+            <section id="ecosysteme" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 reveal">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                        <div>
+                            <span class="text-neon-400 text-xs font-bold uppercase tracking-widest">Hub Central T.création</span>
+                            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-2">Nos Fonctions & Liens Directs</h2>
+                            <p class="text-slate-400 text-sm mt-2 max-w-2xl">Explorez chaque pôle de notre entreprise ou activez le Mode Édition pour personnaliser vos liens et ajouter de nouvelles fonctions.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" id="toggle-edit-btn" onclick="toggleEditMode()" class="px-4 py-2.5 rounded-xl bg-abyss-900 border border-neon-400/40 text-neon-300 hover:bg-neon-400/10 text-xs font-bold transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-sliders"></i> <span>Gérer les liens & fonctions</span>
+                            </button>
+                            <button type="button" id="add-card-btn" onclick="openCardModal()" class="hidden px-4 py-2.5 rounded-xl btn-electric text-abyss-950 text-xs font-extrabold flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Nouvelle fonction
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filtres dynamiques -->
+                    <div id="filter-bar" class="flex flex-wrap gap-2.5 mb-10">
+                        <button type="button" onclick="setFilter('Tous')" data-filter="Tous" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-neon-500 text-abyss-950 shadow-[0_0_16px_rgba(0,212,255,0.35)] transition-all">Tous</button>
+                        <button type="button" onclick="setFilter('Gestion')" data-filter="Gestion" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-abyss-900 text-slate-300 border border-white/10 hover:border-neon-400/50 transition-all">Gestion</button>
+                        <button type="button" onclick="setFilter('Tech & Web')" data-filter="Tech & Web" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-abyss-900 text-slate-300 border border-white/10 hover:border-neon-400/50 transition-all">Tech & Web</button>
+                        <button type="button" onclick="setFilter('Design')" data-filter="Design" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-abyss-900 text-slate-300 border border-white/10 hover:border-neon-400/50 transition-all">Design</button>
+                        <button type="button" onclick="setFilter('Médias & Écrits')" data-filter="Médias & Écrits" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-abyss-900 text-slate-300 border border-white/10 hover:border-neon-400/50 transition-all">Médias & Écrits</button>
+                        <button type="button" onclick="setFilter('Communauté')" data-filter="Communauté" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-abyss-900 text-slate-300 border border-white/10 hover:border-neon-400/50 transition-all">Communauté</button>
+                    </div>
+
+                    <div id="ecosystem-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </section>
+
+            <!-- ==================== À PROPOS / NOTRE VISION ==================== -->
+            <section id="vision" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5 reveal">
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="space-y-6">
+                            <span class="text-goldsub text-xs font-bold uppercase tracking-widest">À propos & Vision</span>
+                            <h2 class="text-3xl md:text-4xl font-extrabold text-white leading-tight">
+                                Imaginer aujourd'hui les solutions de demain depuis <span class="text-neon-400">Kinshasa</span>.
+                            </h2>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Née avec l'ambition de rassembler la créativité et la technologie sous une même bannière, <strong class="text-white">T.création</strong> accompagne particuliers et organisations dans la concrétisation de leurs idées.
+                            </p>
+                            <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                                Qu'il s'agisse d'installer nos utilitaires via <button type="button" onclick="showTab('tap')" class="text-neon-300 font-semibold hover:underline">T.Ap</button>, de concevoir des plateformes web modernes, de façonner une identité visuelle marquante ou de partager des œuvres littéraires, notre boussole reste la même : <span class="text-white font-semibold">innover le monde avec passion et rigueur</span>.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="glass-card rounded-2xl p-6">
+                                <div class="w-11 h-11 rounded-xl bg-neon-500/15 text-neon-400 flex items-center justify-center mb-4 text-xl">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <h3 class="font-bold text-white mb-1">Siège & Ancrage</h3>
+                                <p class="text-sm text-slate-400">Kinshasa, République Démocratique du Congo</p>
+                            </div>
+
+                            <div class="glass-card rounded-2xl p-6">
+                                <div class="w-11 h-11 rounded-xl bg-electric-500/15 text-electric-400 flex items-center justify-center mb-4 text-xl">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <h3 class="font-bold text-white mb-1">Notre Philosophie</h3>
+                                <p class="text-sm text-slate-400">Création continue, design soigné et impact concret.</p>
+                            </div>
+
+                            <div class="glass-card rounded-2xl p-6 sm:col-span-2">
+                                <div class="w-11 h-11 rounded-xl bg-goldsub/15 text-goldsub flex items-center justify-center mb-4 text-xl">
+                                    <i class="fa-solid fa-cubes"></i>
+                                </div>
+                                <h3 class="font-bold text-white mb-2">Pôles d'excellence</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-abyss-900 border border-neon-400/25 text-xs text-slate-200">T.Ap (APK hors jeux)</span>
+                                    <span class="px-3 py-1 rounded-full bg-abyss-900 border border-neon-400/25 text-xs text-slate-200">Web & Mobile</span>
+                                    <span class="px-3 py-1 rounded-full bg-abyss-900 border border-neon-400/25 text-xs text-slate-200">Branding & Logos 3D</span>
+                                    <span class="px-3 py-1 rounded-full bg-abyss-900 border border-neon-400/25 text-xs text-slate-200">Écrits & Scénarios</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== CONTACT & RÉSEAUX ==================== -->
+            <section id="contact" class="py-16 md:py-24 px-4 sm:px-6 lg:px-8 border-t border-white/5 reveal">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center max-w-2xl mx-auto mb-14">
+                        <span class="text-neon-400 text-xs font-bold uppercase tracking-widest">Contact & Réseaux</span>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-2">Marchons ensemble sur votre projet</h2>
+                        <p class="text-slate-400 text-sm mt-2">Contactez l'équipe T.création via nos canaux directs ou envoyez-nous un message instantané.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                        <div class="lg:col-span-2 space-y-4">
+                            <a id="contact-wa-channel-card" href="https://whatsapp.com/channel/" target="_blank" rel="noopener" class="glass-card rounded-2xl p-5 flex items-center gap-4 group">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">Chaîne WhatsApp Officielle</h3>
+                                    <p class="text-xs text-emerald-300/90">Suivez nos actus en direct</p>
+                                </div>
+                            </a>
+
+                            <a href="https://wa.me/243000000000" target="_blank" rel="noopener" class="glass-card rounded-2xl p-5 flex items-center gap-4 group">
+                                <div class="w-12 h-12 rounded-xl bg-neon-500/15 text-neon-400 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-comments"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">WhatsApp Direct</h3>
+                                    <p class="text-xs text-slate-400">Échanger directement avec nous</p>
+                                </div>
+                            </a>
+
+                            <a href="mailto:contact@tcreation.cd" class="glass-card rounded-2xl p-5 flex items-center gap-4 group">
+                                <div class="w-12 h-12 rounded-xl bg-electric-500/15 text-electric-400 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">Email</h3>
+                                    <p class="text-xs text-slate-400">contact@tcreation.cd</p>
+                                </div>
+                            </a>
+
+                            <a href="tel:+243000000000" class="glass-card rounded-2xl p-5 flex items-center gap-4 group">
+                                <div class="w-12 h-12 rounded-xl bg-goldsub/15 text-goldsub flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-white">Téléphone</h3>
+                                    <p class="text-xs text-slate-400">+243 000 000 000</p>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="lg:col-span-3 glass-card rounded-2xl p-6 sm:p-8">
+                            <h3 class="text-xl font-bold text-white mb-6">Envoyer un message</h3>
+                            <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs text-slate-400 mb-1.5">Nom complet</label>
+                                        <input type="text" required id="contact-name" placeholder="Votre nom" class="w-full bg-abyss-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neon-400 transition-colors">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-400 mb-1.5">Adresse Email</label>
+                                        <input type="email" required id="contact-email" placeholder="vous@exemple.com" class="w-full bg-abyss-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neon-400 transition-colors">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1.5">Fonction / Sujet</label>
+                                    <input type="text" required id="contact-subject" placeholder="Ex: T.Ap, Site Web, Branding, Collaboration..." class="w-full bg-abyss-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neon-400 transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1.5">Message</label>
+                                    <textarea rows="4" required id="contact-message" placeholder="Parlez-nous de votre idée ou besoin..." class="w-full bg-abyss-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neon-400 transition-colors resize-none"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-3.5 rounded-xl btn-electric text-abyss-950 font-extrabold text-sm flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i> Envoyer le message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==================== VUE 2 : ONGLET T.AP (CATALOGUE APK HORS JEUX) ==================== -->
+        <section id="view-tap" class="hidden min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 pb-8 border-b border-neon-400/20">
+                    <div class="space-y-3">
+                        <button type="button" onclick="showTab('portail')" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-neon-400 transition-colors">
+                            <i class="fa-solid fa-arrow-left"></i> Retour au portail T.création
+                        </button>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl btn-electric flex items-center justify-center text-abyss-950 text-2xl font-black">
+                                <i class="fa-brands fa-android"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                                    T<span class="text-neon-400">.Ap</span> — Catalogue APK
+                                </h1>
+                                <p class="text-sm text-slate-400">Applications Android utiles, productivité & outils • <span class="text-neon-300 font-semibold">Aucun jeu</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="px-4 py-2.5 rounded-xl bg-abyss-900/90 border border-neon-400/30 flex items-center gap-2.5">
+                            <i class="fa-solid fa-server text-neon-400"></i>
+                            <div class="text-xs leading-tight">
+                                <span class="text-slate-400 block">Serveur APK</span>
+                                <strong id="server-url-badge" class="text-neon-300 font-mono truncate max-w-[180px] block"></strong>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openServerModal()" class="px-4 py-2.5 rounded-xl bg-abyss-900 border border-white/15 hover:border-neon-400 text-slate-200 text-xs font-semibold transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-gear"></i> Configurer le serveur
+                        </button>
+                        <button type="button" id="tap-edit-btn" onclick="toggleTapEditMode()" class="px-4 py-2.5 rounded-xl bg-abyss-900 border border-neon-400/40 text-neon-300 hover:bg-neon-500/10 text-xs font-bold transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square"></i> <span>Gérer les APK</span>
+                        </button>
+                        <button type="button" id="tap-add-btn" onclick="openApkModal()" class="hidden px-4 py-2.5 rounded-xl btn-electric text-abyss-950 text-xs font-extrabold flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Ajouter un APK
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Liste des APK -->
+                <div id="tap-apk-list" class="space-y-8"></div>
+            </div>
+        </section>
+
+        <!-- ==================== FOOTER ==================== -->
+        <footer class="border-t border-white/10 bg-abyss-950/90 py-10 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-abyss-900 border border-neon-400/40 text-neon-400 font-black flex items-center justify-center text-sm">T</div>
+                    <span class="text-sm text-slate-400">© 2026 <strong class="text-white">T.création</strong> — Innovons le monde.</span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 text-xs text-slate-400">
+                    <a href="#accueil" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Accueil</a>
+                    <a href="#ecosysteme" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Écosystème</a>
+                    <button type="button" onclick="showTab('tap')" class="hover:text-neon-400 transition-colors">T.Ap</button>
+                    <a href="#whatsapp-channel" onclick="showTab('portail')" class="hover:text-emerald-400 transition-colors">Chaîne WhatsApp</a>
+                    <a href="#vision" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Vision</a>
+                    <a href="#contact" onclick="showTab('portail')" class="hover:text-neon-400 transition-colors">Contact</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== MODALE AJOUT / ÉDITION DE FONCTION ==================== -->
+    <div id="card-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-abyss-900 border border-neon-400/30 rounded-2xl w-full max-w-lg p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="card-modal-title" class="text-lg font-bold text-white">Ajouter une fonction</h3>
+                <button type="button" onclick="closeModal('card-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="card-form" onsubmit="saveCard(event)" class="space-y-4">
+                <input type="hidden" id="card-id">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Titre de la fonction</label>
+                    <input type="text" required id="card-title" placeholder="Ex: T.Ap" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Catégorie</label>
+                        <select id="card-category" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                            <option value="Gestion">Gestion</option>
+                            <option value="Tech & Web">Tech & Web</option>
+                            <option value="Design">Design</option>
+                            <option value="Médias & Écrits">Médias & Écrits</option>
+                            <option value="Communauté">Communauté</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Statut</label>
+                        <select id="card-status" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                            <option value="En ligne">En ligne</option>
+                            <option value="Disponible">Disponible</option>
+                            <option value="En développement">En développement</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Description</label>
+                    <textarea rows="2" required id="card-desc" placeholder="Décrivez cette fonction..." class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400 resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">URL joignable (ou #tap)</label>
+                        <input type="text" required id="card-url" placeholder="#tap ou https://..." class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Icône (Font Awesome)</label>
+                        <input type="text" id="card-icon" value="fa-solid fa-rocket" placeholder="fa-solid fa-rocket" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                </div>
+                <div class="pt-3 flex gap-3">
+                    <button type="button" onclick="closeModal('card-modal')" class="flex-1 py-2.5 rounded-xl bg-abyss-800 text-slate-300 text-sm font-medium hover:bg-slate-700">Annuler</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl btn-electric text-abyss-950 text-sm font-extrabold">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE AJOUT / ÉDITION D'APK (T.AP, SANS TAILLE) ==================== -->
+    <div id="apk-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-abyss-900 border border-neon-400/35 rounded-2xl w-full max-w-2xl p-6 shadow-2xl my-8">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="apk-modal-title" class="text-lg font-bold text-white">Ajouter un APK (hors jeux)</h3>
+                <button type="button" onclick="closeModal('apk-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="apk-form" onsubmit="saveApk(event)" class="space-y-4">
+                <input type="hidden" id="apk-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Nom de l'application</label>
+                        <input type="text" required id="apk-name" placeholder="Ex: Tcréation Notes" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Slug / ID serveur</label>
+                        <div class="flex gap-2">
+                            <input type="text" required id="apk-slug" placeholder="Ex: tcreation-notes" class="flex-1 bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-neon-400">
+                            <button type="button" onclick="loadApkInfoFromServer()" title="Récupérer les coordonnées (fichier, version, poids) depuis le serveur" class="px-3 py-2.5 rounded-xl bg-neon-500/20 border border-neon-400/40 text-neon-300 text-xs font-bold shrink-0">Sync</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Version</label>
+                        <input type="text" id="apk-version" placeholder="Ex: v1.2.0" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Nom du fichier APK (coordonnée serveur)</label>
+                        <input type="text" id="apk-file" placeholder="Ex: tcreation-notes.apk" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-neon-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Poids (rempli automatiquement par Sync)</label>
+                        <input type="text" id="apk-size" readonly placeholder="Ex: 24.80 Mo" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-300 cursor-not-allowed">
+                        <input type="hidden" id="apk-size-bytes">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Points requis</label>
+                        <input type="text" required id="apk-points" placeholder="Ex: 500 pts" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Forfait requis</label>
+                        <input type="text" required id="apk-plan" placeholder="Ex: Forfait Essentiel" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Description courte</label>
+                    <textarea rows="2" required id="apk-desc" placeholder="À quoi sert cette application ?" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400 resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">URL du petit logo (image)</label>
+                        <input type="text" id="apk-logo" placeholder="https://... (optionnel)" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Chemin / URL de requête serveur</label>
+                        <input type="text" id="apk-endpoint" placeholder="/api/apk/tcreation-notes/download" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-neon-400">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Photo 1 (URL)</label>
+                        <input type="text" id="apk-photo1" placeholder="https://..." class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Photo 2 (URL)</label>
+                        <input type="text" id="apk-photo2" placeholder="https://..." class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Photo 3 (URL)</label>
+                        <input type="text" id="apk-photo3" placeholder="https://..." class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Vidéo de présentation (URL .mp4)</label>
+                    <input type="text" id="apk-video" placeholder="https://.../demo.mp4" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-neon-400">
+                </div>
+                <div class="pt-3 flex gap-3">
+                    <button type="button" onclick="closeModal('apk-modal')" class="flex-1 py-2.5 rounded-xl bg-abyss-800 text-slate-300 text-sm font-medium hover:bg-slate-700">Annuler</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl btn-electric text-abyss-950 text-sm font-extrabold">Enregistrer l'APK</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE CONFIGURATION SERVEUR APK ==================== -->
+    <div id="server-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-abyss-900 border border-neon-400/35 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-server text-neon-400"></i> Serveur T.Ap
+                </h3>
+                <button type="button" onclick="closeModal('server-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Définissez l'URL de base de votre serveur (ex. Render) qui recevra les requêtes de téléchargement des APK.</p>
+            <form onsubmit="saveServerUrl(event)" class="space-y-4">
+                <input type="text" required id="server-url-input" placeholder="https://tcreation-server.onrender.com" class="w-full bg-abyss-950 border border-white/10 rounded-xl px-4 py-3 text-sm text-white font-mono focus:outline-none focus:border-neon-400">
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeModal('server-modal')" class="flex-1 py-2.5 rounded-xl bg-abyss-800 text-slate-300 text-sm font-medium">Annuler</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl btn-electric text-abyss-950 text-sm font-extrabold">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE LIEN CHAÎNE WHATSAPP ==================== -->
+    <div id="wa-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-abyss-900 border border-emerald-400/35 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-emerald-400"></i> Lien Chaîne WhatsApp
+                </h3>
+                <button type="button" onclick="closeModal('wa-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Collez ici le vrai lien d'invitation de votre chaîne WhatsApp <strong class="text-white">T.création</strong>.</p>
+            <form onsubmit="saveWaLink(event)" class="space-y-4">
+                <input type="url" required id="wa-url-input" placeholder="https://whatsapp.com/channel/..." class="w-full bg-abyss-950 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400">
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeModal('wa-modal')" class="flex-1 py-2.5 rounded-xl bg-abyss-800 text-slate-300 text-sm font-medium">Annuler</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss-950 text-sm font-bold">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== LIGHTBOX POUR AGRANDIR LES PHOTOS ==================== -->
+    <div id="lightbox" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden items-center justify-center p-4" onclick="closeModal('lightbox')">
+        <button type="button" onclick="closeModal('lightbox')" class="absolute top-6 right-6 w-10 h-10 rounded-full bg-abyss-900 border border-white/20 text-white hover:text-neon-400 flex items-center justify-center" aria-label="Fermer">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Aperçu" class="max-w-full max-h-[85vh] rounded-2xl border border-neon-400/25 shadow-2xl">
+    </div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        const STORAGE_ITEMS_KEY = 'tcreation_v3_items';
+        const STORAGE_WA_KEY = 'tcreation_v3_wa_url';
+        const STORAGE_APK_KEY = 'tcreation_v3_apks';
+        const STORAGE_SERVER_KEY = 'tcreation_v3_server_url';
+
+        const defaultItems = [
+            {
+                id: 1,
+                title: "T.Ap",
+                category: "Gestion",
+                status: "En ligne",
+                desc: "Catalogue officiel de nos APK Android utiles (hors jeux) avec logo, 3 captures, vidéo, points, forfaits et téléchargement serveur.",
+                url: "#tap",
+                icon: "fa-brands fa-android"
+            },
+            {
+                id: 2,
+                title: "Développement Web & Mobile",
+                category: "Tech & Web",
+                status: "Disponible",
+                desc: "Création de sites vitrines modernes, portails interactifs et applications web & mobile sur mesure.",
+                url: "#contact",
+                icon: "fa-solid fa-code"
+            },
+            {
+                id: 3,
+                title: "Branding & Design",
+                category: "Design",
+                status: "Disponible",
+                desc: "Identité visuelle complète, logos 3D néon/métallique, affiches et chartes graphiques premium.",
+                url: "#contact",
+                icon: "fa-solid fa-pen-nib"
+            },
+            {
+                id: 4,
+                title: "Écrits & Littérature",
+                category: "Médias & Écrits",
+                status: "En ligne",
+                desc: "Livres, articles, scénarios et contenu créatif original portant la signature T.création.",
+                url: "#contact",
+                icon: "fa-solid fa-feather-pointed"
+            },
+            {
+                id: 5,
+                title: "Réseau & Chaîne WhatsApp T.création",
+                category: "Communauté",
+                status: "En ligne",
+                desc: "Actualités, annonces exclusives et communauté en direct autour de nos innovations.",
+                url: "https://whatsapp.com/channel/",
+                icon: "fa-brands fa-whatsapp"
+            },
+            {
+                id: 6,
+                title: "Contact & Recrutement",
+                category: "Communauté",
+                status: "Disponible",
+                desc: "Rejoignez l'équipe T.création, proposez une collaboration ou lancez votre prochain projet.",
+                url: "#contact",
+                icon: "fa-solid fa-handshake"
+            }
+        ];
+
+        const defaultApks = [
+            {
+                id: 101,
+                name: "Tcréation Budget",
+                slug: "tcreation-budget",
+                fileName: "tcreation-budget.apk",
+                sizeBytes: null,
+                sizeFormatted: "",
+                version: "v2.1.0",
+                points: "500 pts",
+                plan: "Forfait Essentiel",
+                desc: "Application de suivi budgétaire, gestion des revenus, dépenses, épargne et dettes hors ligne.",
+                logo: "",
+                endpoint: "/api/apk/tcreation-budget/download",
+                photos: [
+                    "https://placehold.co/600x400/050b1f/00d4ff?text=Capture+1+-+Tableau+de+bord",
+                    "https://placehold.co/600x400/050b1f/38bdf8?text=Capture+2+-+Statistiques",
+                    "https://placehold.co/600x400/050b1f/60a5fa?text=Capture+3+-+Epargne"
+                ],
+                video: ""
+            },
+            {
+                id: 102,
+                name: "Tcréation ScanPDF",
+                slug: "tcreation-scanpdf",
+                fileName: "tcreation-scanpdf.apk",
+                sizeBytes: null,
+                sizeFormatted: "",
+                version: "v1.4.2",
+                points: "300 pts",
+                plan: "Forfait Découverte",
+                desc: "Outil rapide pour numériser vos documents en PDF haute qualité et les organiser sur votre téléphone.",
+                logo: "",
+                endpoint: "/api/apk/tcreation-scanpdf/download",
+                photos: [
+                    "https://placehold.co/600x400/050b1f/00d4ff?text=Capture+1+-+Scanner",
+                    "https://placehold.co/600x400/050b1f/38bdf8?text=Capture+2+-+Edition+PDF",
+                    "https://placehold.co/600x400/050b1f/60a5fa?text=Capture+3+-+Partage"
+                ],
+                video: ""
+            }
+        ];
+
+        let items = loadJson(STORAGE_ITEMS_KEY, defaultItems);
+        let apks = loadJson(STORAGE_APK_KEY, defaultApks);
+        let waChannelUrl = localStorage.getItem(STORAGE_WA_KEY) || "https://whatsapp.com/channel/";
+        let serverBaseUrl = (localStorage.getItem(STORAGE_SERVER_KEY) || "https://tcreation-server.onrender.com").replace(/\/+$/, '');
+        let activeFilter = 'Tous';
+        let isEditMode = false;
+        let isTapEditMode = false;
+
+        function loadJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) { console.error(e); }
+            return JSON.parse(JSON.stringify(fallback));
+        }
+
+        function persistItems() {
+            try { localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items)); } catch (e) {}
+            renderGrid();
+        }
+
+        function persistApks() {
+            try { localStorage.setItem(STORAGE_APK_KEY, JSON.stringify(apks)); } catch (e) {}
+            renderApks();
+        }
+
+        function buildServerDownloadUrl(apk) {
+            const rawEndpoint = (apk.endpoint || `/api/apk/${apk.slug || apk.id}/download`).trim();
+            if (/^https?:\/\//i.test(rawEndpoint)) {
+                return rawEndpoint;
+            }
+            const normalizedPath = rawEndpoint.startsWith('/') ? rawEndpoint : `/${rawEndpoint}`;
+            return `${serverBaseUrl}${normalizedPath}`;
+        }
+
+        function updateServerBadge() {
+            const badge = document.getElementById('server-url-badge');
+            if (badge) badge.textContent = serverBaseUrl;
+        }
+
+        function openServerModal() {
+            document.getElementById('server-url-input').value = serverBaseUrl;
+            document.getElementById('server-modal').classList.remove('hidden');
+            document.getElementById('server-modal').classList.add('flex');
+        }
+
+        function saveServerUrl(e) {
+            e.preventDefault();
+            serverBaseUrl = document.getElementById('server-url-input').value.trim().replace(/\/+$/, '') || 'https://tcreation-server.onrender.com';
+            try { localStorage.setItem(STORAGE_SERVER_KEY, serverBaseUrl); } catch (err) {}
+            updateServerBadge();
+            renderApks();
+            closeModal('server-modal');
+            showToast("URL du serveur T.Ap enregistrée !");
+        }
+
+        function showTab(tab) {
+            const portail = document.getElementById('view-portail');
+            const tap = document.getElementById('view-tap');
+            if (tab === 'tap') {
+                portail.classList.add('hidden');
+                tap.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                updateServerBadge();
+                renderApks();
+            } else {
+                tap.classList.add('hidden');
+                portail.classList.remove('hidden');
+            }
+        }
+
+        function applyWaLink() {
+            const joinBtn = document.getElementById('wa-channel-join-link');
+            const contactCard = document.getElementById('contact-wa-channel-card');
+            if (joinBtn) joinBtn.href = waChannelUrl;
+            if (contactCard) contactCard.href = waChannelUrl;
+            const waCard = items.find(i => i.title.toLowerCase().includes('whatsapp'));
+            if (waCard && waCard.url !== waChannelUrl) {
+                waCard.url = waChannelUrl;
+                persistItems();
+            }
+        }
+
+        function openWaModal() {
+            document.getElementById('wa-url-input').value = waChannelUrl;
+            document.getElementById('wa-modal').classList.remove('hidden');
+            document.getElementById('wa-modal').classList.add('flex');
+        }
+
+        function saveWaLink(e) {
+            e.preventDefault();
+            const val = document.getElementById('wa-url-input').value.trim();
+            if (!val) return;
+            waChannelUrl = val;
+            try { localStorage.setItem(STORAGE_WA_KEY, waChannelUrl); } catch (err) {}
+            applyWaLink();
+            closeModal('wa-modal');
+            showToast("Lien de la chaîne WhatsApp mis à jour !");
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const cls = type === 'success'
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                : 'bg-neon-500/20 border-neon-400/50 text-neon-200';
+            toast.className = `pointer-events-auto border backdrop-blur-md px-4 py-3 rounded-xl text-sm font-semibold shadow-xl flex items-center gap-2 transition-all duration-300 ${cls}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            const isHidden = menu.classList.toggle('hidden');
+            icon.className = isHidden ? 'fa-solid fa-bars text-xl' : 'fa-solid fa-xmark text-xl';
+        }
+
+        function setFilter(cat) {
+            activeFilter = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === cat) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-neon-500 text-abyss-950 shadow-[0_0_16px_rgba(0,212,255,0.35)] transition-all';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-abyss-900 text-slate-300 border border-white/10 hover:border-neon-400/50 transition-all';
+                }
+            });
+            renderGrid();
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('toggle-edit-btn');
+            const addBtn = document.getElementById('add-card-btn');
+            if (isEditMode) {
+                btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>Terminer l'édition</span>`;
+                btn.className = 'px-4 py-2.5 rounded-xl bg-neon-400 text-abyss-950 text-xs font-extrabold transition-all flex items-center gap-2';
+                addBtn.classList.remove('hidden');
+                showToast("Mode Édition activé", "info");
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-sliders"></i> <span>Gérer les liens & fonctions</span>`;
+                btn.className = 'px-4 py-2.5 rounded-xl bg-abyss-900 border border-neon-400/40 text-neon-300 hover:bg-neon-400/10 text-xs font-bold transition-all flex items-center gap-2';
+                addBtn.classList.add('hidden');
+            }
+            renderGrid();
+        }
+
+        function toggleTapEditMode() {
+            isTapEditMode = !isTapEditMode;
+            const btn = document.getElementById('tap-edit-btn');
+            const addBtn = document.getElementById('tap-add-btn');
+            if (isTapEditMode) {
+                btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>Terminer</span>`;
+                btn.className = 'px-4 py-2.5 rounded-xl bg-neon-400 text-abyss-950 text-xs font-extrabold transition-all flex items-center gap-2';
+                addBtn.classList.remove('hidden');
+                showToast("Mode gestion T.Ap activé", "info");
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> <span>Gérer les APK</span>`;
+                btn.className = 'px-4 py-2.5 rounded-xl bg-abyss-900 border border-neon-400/40 text-neon-300 hover:bg-neon-500/10 text-xs font-bold transition-all flex items-center gap-2';
+                addBtn.classList.add('hidden');
+            }
+            renderApks();
+        }
+
+        function openEditModeFromNav() {
+            showTab('portail');
+            setTimeout(() => {
+                document.getElementById('ecosysteme').scrollIntoView({ behavior: 'smooth' });
+                if (!isEditMode) toggleEditMode();
+            }, 50);
+        }
+
+        function statusBadge(status) {
+            if (status === 'En ligne') return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
+            if (status === 'En développement') return 'bg-goldsub/15 text-goldsub border-goldsub/40';
+            return 'bg-neon-500/15 text-neon-300 border-neon-400/35';
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('ecosystem-grid');
+            const list = activeFilter === 'Tous' ? items : items.filter(i => i.category === activeFilter);
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">Aucune fonction dans cette catégorie.</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(item => {
+                const isTap = item.url === '#tap';
+                const isExternal = item.url && (item.url.startsWith('http://') || item.url.startsWith('https://'));
+                const isWa = (item.icon || '').includes('whatsapp');
+                const actionHtml = isTap
+                    ? `<button type="button" onclick="showTab('tap')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-electric text-abyss-950 text-xs font-extrabold transition-all">
+                            Ouvrir T.Ap <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                       </button>`
+                    : `<a href="${item.url}" ${isExternal ? 'target="_blank" rel="noopener"' : ''} class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-abyss-950 border border-neon-400/30 hover:bg-neon-400 hover:text-abyss-950 text-xs font-bold text-neon-300 transition-all">
+                            Accéder <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                       </a>`;
+
+                return `
+                    <article class="glass-card rounded-2xl p-6 flex flex-col justify-between gap-5 group">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-abyss-950/90 border border-neon-400/30 ${isWa ? 'text-emerald-400 border-emerald-400/40' : 'text-neon-400'} flex items-center justify-center text-xl shadow-[0_0_15px_rgba(0,212,255,0.12)] group-hover:scale-105 transition-transform">
+                                    <i class="${item.icon || 'fa-solid fa-link'}"></i>
+                                </div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${statusBadge(item.status)}">
+                                    ${item.status}
+                                </span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-2">${item.title}</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">${item.desc}</p>
+                        </div>
+
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                            <span class="text-[11px] font-semibold text-slate-400">${item.category}</span>
+                            ${isEditMode ? `
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="openCardModal(${item.id})" class="px-3 py-1.5 rounded-lg bg-neon-500/15 text-neon-300 hover:bg-neon-500/25 text-xs font-semibold transition-colors">
+                                        <i class="fa-solid fa-pen mr-1"></i> Éditer
+                                    </button>
+                                    <button type="button" onclick="deleteCard(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs transition-colors" title="Supprimer">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            ` : actionHtml}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderApks() {
+            const container = document.getElementById('tap-apk-list');
+            if (!apks.length) {
+                container.innerHTML = `<div class="glass-card rounded-2xl p-12 text-center text-slate-400 text-sm">Aucun APK enregistré pour le moment. Cliquez sur « Gérer les APK » pour en ajouter.</div>`;
+                return;
+            }
+
+            container.innerHTML = apks.map(apk => {
+                const downloadUrl = buildServerDownloadUrl(apk);
+                const photos = Array.isArray(apk.photos) ? apk.photos.slice(0, 3) : [];
+                while (photos.length < 3) {
+                    photos.push(`https://placehold.co/600x400/050b1f/38bdf8?text=Photo+${photos.length + 1}`);
+                }
+
+                return `
+                    <article class="glass-card rounded-3xl p-5 sm:p-7 space-y-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-white/10">
+                            <div class="flex items-start sm:items-center gap-4">
+                                <div class="w-16 h-16 shrink-0 rounded-2xl bg-abyss-950 border border-neon-400/35 overflow-hidden flex items-center justify-center shadow-[0_0_16px_rgba(0,212,255,0.18)]">
+                                    ${apk.logo
+                                        ? `<img src="${apk.logo}" alt="Logo ${apk.name}" class="w-full h-full object-cover">`
+                                        : `<i class="fa-brands fa-android text-3xl text-neon-400"></i>`}
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="text-xl sm:text-2xl font-bold text-white">${apk.name}</h2>
+                                        ${apk.version ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-abyss-950 border border-neon-400/25 text-neon-300">${apk.version}</span>` : ''}
+                                    </div>
+                                    <p class="text-sm text-slate-400 mt-1 max-w-2xl">${apk.desc}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                                <div class="px-3.5 py-2 rounded-xl bg-abyss-950/80 border border-neon-400/30 text-xs">
+                                    <span class="text-slate-400 block text-[10px] uppercase tracking-wider">${apk.plan || 'Forfait'}</span>
+                                    <strong class="text-goldsub font-bold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-coins"></i> ${apk.points}
+                                    </strong>
+                                </div>
+                                ${isTapEditMode ? `
+                                    <button type="button" onclick="openApkModal(${apk.id})" class="px-3.5 py-2.5 rounded-xl bg-neon-500/15 text-neon-300 hover:bg-neon-500/25 text-xs font-semibold">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button type="button" onclick="deleteApk(${apk.id})" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-semibold">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                ` : `
+                                    <a href="${downloadUrl}" data-apk-url="${downloadUrl}" onclick="requestApkFromServer(event, ${apk.id})" class="px-5 py-2.5 rounded-xl btn-electric text-abyss-950 font-extrabold text-xs flex items-center gap-2">
+                                        <i class="fa-solid fa-download"></i> Télécharger
+                                    </a>
+                                `}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                            <div class="lg:col-span-7 space-y-2.5">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-images text-neon-400"></i> Aperçus (3 photos)
+                                </span>
+                                <div class="grid grid-cols-3 gap-3">
+                                    ${photos.map((photo, idx) => `
+                                        <button type="button" onclick="openLightbox('${photo}')" class="aspect-[4/3] rounded-xl overflow-hidden border border-white/10 hover:border-neon-400/60 bg-abyss-950 transition-all group">
+                                            <img src="${photo}" alt="${apk.name} capture ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-5 space-y-2.5">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-play text-electric-400"></i> Vidéo de présentation
+                                </span>
+                                <div class="aspect-video lg:aspect-[16/8.6] rounded-xl overflow-hidden border border-white/10 bg-abyss-950 flex items-center justify-center">
+                                    ${apk.video ? `
+                                        <video controls class="w-full h-full object-cover">
+                                            <source src="${apk.video}">
+                                            Votre navigateur ne supporte pas la lecture vidéo.
+                                        </video>
+                                    ` : `
+                                        <div class="text-center p-4 space-y-1.5">
+                                            <div class="w-10 h-10 mx-auto rounded-full bg-abyss-900 border border-neon-400/30 flex items-center justify-center text-neon-400">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <p class="text-xs text-slate-400">Ajoutez l'URL .mp4 dans « Gérer les APK »</p>
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Flux en 2 temps : le serveur vérifie d'abord les coordonnées (nom de fichier,
+        // version, poids) de la poche demandée, puis ne renvoie le lien de l'APK que si
+        // elles correspondent à ce qu'il a réellement sur disque.
+        async function requestApkFromServer(e, apkId) {
+            e.preventDefault();
+            const apk = apks.find(a => a.id === apkId);
+            if (!apk) return;
+
+            showToast(`Vérification des coordonnées de la poche "${apk.slug}"...`, 'info');
+            try {
+                const verifyRes = await fetch(`${serverBaseUrl}/api/apk/${encodeURIComponent(apk.slug)}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fileName: apk.fileName || undefined,
+                        version: apk.version || undefined,
+                        sizeBytes: (apk.sizeBytes !== null && apk.sizeBytes !== undefined) ? apk.sizeBytes : undefined
+                    })
+                });
+
+                const verifyData = await verifyRes.json();
+                if (!verifyRes.ok || !verifyData.ok) {
+                    const detail = verifyData.mismatches ? ` (${verifyData.mismatches.join(', ')})` : '';
+                    showToast((verifyData.error || 'Vérification échouée') + detail, 'info');
+                    return;
+                }
+
+                const downloadUrl = verifyData.downloadUrl.startsWith('http')
+                    ? verifyData.downloadUrl
+                    : `${serverBaseUrl}${verifyData.downloadUrl}`;
+
+                const res = await fetch(downloadUrl);
+                const contentType = res.headers.get('content-type') || '';
+
+                if (contentType.includes('application/json')) {
+                    const data = await res.json();
+                    showToast(data.message || data.error || 'Fichier introuvable', 'info');
+                    return;
+                }
+                if (!res.ok) {
+                    showToast(`Erreur serveur (${res.status})`, 'info');
+                    return;
+                }
+
+                const blob = await res.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = objectUrl;
+                link.download = verifyData.fileName || apk.fileName || `${apk.slug}.apk`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(objectUrl);
+                showToast(`Téléchargement lancé : ${apk.name} (${verifyData.sizeFormatted || ''})`);
+            } catch (err) {
+                showToast('Impossible de joindre le serveur Render.', 'info');
+            }
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            const lb = document.getElementById('lightbox');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function openCardModal(id = null) {
+            const modal = document.getElementById('card-modal');
+            const titleEl = document.getElementById('card-modal-title');
+            if (id) {
+                const it = items.find(i => i.id === id);
+                if (!it) return;
+                titleEl.textContent = "Modifier la fonction";
+                document.getElementById('card-id').value = it.id;
+                document.getElementById('card-title').value = it.title;
+                document.getElementById('card-category').value = it.category;
+                document.getElementById('card-status').value = it.status;
+                document.getElementById('card-desc').value = it.desc;
+                document.getElementById('card-url').value = it.url;
+                document.getElementById('card-icon').value = it.icon;
+            } else {
+                titleEl.textContent = "Ajouter une fonction";
+                document.getElementById('card-form').reset();
+                document.getElementById('card-id').value = '';
+                document.getElementById('card-icon').value = 'fa-solid fa-rocket';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function saveCard(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('card-id').value;
+            const data = {
+                id: idVal ? Number(idVal) : Date.now(),
+                title: document.getElementById('card-title').value.trim(),
+                category: document.getElementById('card-category').value,
+                status: document.getElementById('card-status').value,
+                desc: document.getElementById('card-desc').value.trim(),
+                url: document.getElementById('card-url').value.trim(),
+                icon: document.getElementById('card-icon').value.trim() || 'fa-solid fa-link'
+            };
+            if (idVal) {
+                const idx = items.findIndex(i => i.id === Number(idVal));
+                if (idx !== -1) items[idx] = data;
+                showToast("Fonction mise à jour !");
+            } else {
+                items.push(data);
+                showToast("Nouvelle fonction ajoutée !");
+            }
+            closeModal('card-modal');
+            persistItems();
+        }
+
+        function deleteCard(id) {
+            items = items.filter(i => i.id !== id);
+            persistItems();
+            showToast("Fonction supprimée", "info");
+        }
+
+        function openApkModal(id = null) {
+            const modal = document.getElementById('apk-modal');
+            const titleEl = document.getElementById('apk-modal-title');
+            if (id) {
+                const apk = apks.find(a => a.id === id);
+                if (!apk) return;
+                titleEl.textContent = "Modifier l'APK";
+                document.getElementById('apk-id').value = apk.id;
+                document.getElementById('apk-name').value = apk.name || '';
+                document.getElementById('apk-slug').value = apk.slug || '';
+                document.getElementById('apk-file').value = apk.fileName || '';
+                document.getElementById('apk-version').value = apk.version || '';
+                document.getElementById('apk-size').value = apk.sizeFormatted || '';
+                document.getElementById('apk-size-bytes').value = (typeof apk.sizeBytes === 'number') ? String(apk.sizeBytes) : '';
+                document.getElementById('apk-points').value = apk.points || '';
+                document.getElementById('apk-plan').value = apk.plan || '';
+                document.getElementById('apk-desc').value = apk.desc || '';
+                document.getElementById('apk-logo').value = apk.logo || '';
+                document.getElementById('apk-endpoint').value = apk.endpoint || '';
+                document.getElementById('apk-photo1').value = (apk.photos && apk.photos[0]) || '';
+                document.getElementById('apk-photo2').value = (apk.photos && apk.photos[1]) || '';
+                document.getElementById('apk-photo3').value = (apk.photos && apk.photos[2]) || '';
+                document.getElementById('apk-video').value = apk.video || '';
+            } else {
+                titleEl.textContent = "Ajouter un APK (hors jeux)";
+                document.getElementById('apk-form').reset();
+                document.getElementById('apk-id').value = '';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        async function loadApkInfoFromServer() {
+            const slug = document.getElementById('apk-slug').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+            if (!slug) return showToast('Entrez un slug avant de synchroniser.', 'info');
+            document.getElementById('apk-slug').value = slug;
+            showToast(`Recherche de la poche "${slug}" sur le serveur...`, 'info');
+            try {
+                const res = await fetch(`${serverBaseUrl}/api/apks/${encodeURIComponent(slug)}/info`);
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(data.message || data.error || 'Poche introuvable sur le serveur', 'info');
+                    return;
+                }
+                if (data.fileName) document.getElementById('apk-file').value = data.fileName;
+                if (data.version) document.getElementById('apk-version').value = data.version;
+                if (data.sizeFormatted) document.getElementById('apk-size').value = data.sizeFormatted;
+                document.getElementById('apk-size-bytes').value = (typeof data.sizeBytes === 'number') ? String(data.sizeBytes) : '';
+                if (!document.getElementById('apk-name').value && data.name) document.getElementById('apk-name').value = data.name;
+                if (!document.getElementById('apk-desc').value && data.desc) document.getElementById('apk-desc').value = data.desc;
+                if (!document.getElementById('apk-plan').value && data.plan) document.getElementById('apk-plan').value = data.plan;
+                if (!document.getElementById('apk-points').value && data.points) document.getElementById('apk-points').value = data.points;
+                showToast(data.hasFile ? `Poche synchronisée (${data.sizeFormatted || 'APK prêt'})` : 'Poche synchronisée, mais APK absent du dossier', data.hasFile ? 'success' : 'info');
+            } catch (err) {
+                showToast('Serveur injoignable pour la synchronisation.', 'info');
+            }
+        }
+
+        function saveApk(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('apk-id').value;
+            const slug = document.getElementById('apk-slug').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+            const rawBytes = document.getElementById('apk-size-bytes').value;
+            const data = {
+                id: idVal ? Number(idVal) : Date.now(),
+                name: document.getElementById('apk-name').value.trim(),
+                slug,
+                fileName: document.getElementById('apk-file').value.trim() || `${slug}.apk`,
+                sizeFormatted: document.getElementById('apk-size').value.trim(),
+                sizeBytes: rawBytes ? Number(rawBytes) : null,
+                version: document.getElementById('apk-version').value.trim(),
+                points: document.getElementById('apk-points').value.trim(),
+                plan: document.getElementById('apk-plan').value.trim(),
+                desc: document.getElementById('apk-desc').value.trim(),
+                logo: document.getElementById('apk-logo').value.trim(),
+                endpoint: document.getElementById('apk-endpoint').value.trim() || `/api/apk/${slug}/download`,
+                photos: [
+                    document.getElementById('apk-photo1').value.trim() || 'https://placehold.co/600x400/050b1f/00d4ff?text=Photo+1',
+                    document.getElementById('apk-photo2').value.trim() || 'https://placehold.co/600x400/050b1f/38bdf8?text=Photo+2',
+                    document.getElementById('apk-photo3').value.trim() || 'https://placehold.co/600x400/050b1f/60a5fa?text=Photo+3'
+                ],
+                video: document.getElementById('apk-video').value.trim()
+            };
+            if (idVal) {
+                const idx = apks.findIndex(a => a.id === Number(idVal));
+                if (idx !== -1) apks[idx] = data;
+                showToast("APK mis à jour !");
+            } else {
+                apks.push(data);
+                showToast("Nouvel APK ajouté à T.Ap !");
+            }
+            closeModal('apk-modal');
+            persistApks();
+        }
+
+        function deleteApk(id) {
+            apks = apks.filter(a => a.id !== id);
+            persistApks();
+            showToast("APK supprimé", "info");
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value.trim();
+            document.getElementById('contact-form').reset();
+            showToast(`Merci ${name} ! Votre message a bien été transmis à T.création.`);
+        }
+
+        function animateCounters() {
+            document.querySelectorAll('.stat-counter').forEach(el => {
+                const target = Number(el.dataset.target);
+                const suffix = el.dataset.suffix || '';
+                let current = 0;
+                const step = Math.max(1, Math.ceil(target / 40));
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        el.textContent = target + suffix;
+                        clearInterval(timer);
+                    } else {
+                        el.textContent = current + suffix;
+                    }
+                }, 32);
+            });
+        }
+
+        function initRevealObserver() {
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+        }
+
+        function initConstellation() {
+            const canvas = document.getElementById('constellation-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles;
+            const mouse = { x: null, y: null, radius: 130 };
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                const count = Math.min(75, Math.floor((width * height) / 18000));
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    r: Math.random() * 1.8 + 1
+                }));
+            }
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+            window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+            resize();
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+                    if (mouse.x !== null) {
+                        const dx = p.x - mouse.x;
+                        const dy = p.y - mouse.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < mouse.radius) {
+                            const force = (mouse.radius - dist) / mouse.radius;
+                            p.x += (dx / dist) * force * 0.6;
+                            p.y += (dy / dist) * force * 0.6;
+                        }
+                    }
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+                    ctx.fill();
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q = particles[j];
+                        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.strokeStyle = `rgba(37, 99, 235, ${0.22 * (1 - dist / 130)})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGrid();
+            renderApks();
+            updateServerBadge();
+            applyWaLink();
+            initRevealObserver();
+            animateCounters();
+            initConstellation();
+        });
+    </script>
+</body>
+</html>
